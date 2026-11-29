@@ -352,7 +352,7 @@
   <div class="new-box">
     <div class="sub" style="font-weight:700" id="newLabel">새 종목 만들기</div>
     <div class="parts" id="newPart"></div>
-    <div class="add-row"><input class="txt" id="newName" placeholder="예: 벤치프레스" enterkeyhint="done"><button class="mini" id="newAdd">추가</button></div>
+    <div class="add-row"><input class="txt" id="newName" placeholder="새 종목" enterkeyhint="done"><button class="mini" id="newAdd">추가</button></div>
   </div>
 </section>
 <section class="sheet" id="importSheet" aria-hidden="true">
@@ -927,7 +927,6 @@ let newKind = 'reps';
 function openExSheet(){
   if(logMode === 'abs') return openAbsSheet();
   document.getElementById('newLabel').textContent = '새 종목 만들기';
-  document.getElementById('newName').placeholder = '예: 벤치프레스';
   const d = getDay(selKey);
   const used = new Set(d.log.map(e => e.ex));
   const parts = d.parts.length ? d.parts : PART_KEYS;
@@ -955,7 +954,7 @@ function openAbsSheet(){
     : `<div class="none">${all.length ? '복근 종목은 모두 추가했어요' : '아직 복근 종목이 없어요. 아래에서 만들어 주세요'}</div>`}</div></div>`;
   document.querySelectorAll('#exPick [data-ex]').forEach(b => b.onclick = () => addExToLog(b.dataset.ex));
   document.getElementById('newLabel').textContent = '새 복근 종목 만들기 (기록 방식 고르기)';
-  document.getElementById('newName').placeholder = '예: 플랭크';
+  document.getElementById('newName').placeholder = '새 복근 종목';
   renderNewKind();
   document.getElementById('newName').value = '';
   exSheet.classList.add('on'); overlay.classList.add('on'); exSheet.setAttribute('aria-hidden', 'false');
@@ -971,6 +970,7 @@ function renderNewKind(){
 }
 function renderNewPart(){
   document.getElementById('newPart').style.gridTemplateColumns = '';
+  document.getElementById('newName').placeholder = `새 ${PARTS[newPart].n} 종목`;   // 고른 부위에 맞춰 바뀜
   const box = document.getElementById('newPart');
   box.innerHTML = PART_KEYS.map(p => {
     const on = p === newPart, c = PARTS[p];
@@ -1168,7 +1168,7 @@ function renderSettings(){
         <button class="mini" data-eup="${e.id}" aria-label="위로">▲</button><button class="mini" data-edel="${e.id}">삭제</button></div>`).join('')
         : '<div class="none">아직 종목이 없어요</div>'}
       <div class="parts" id="absKind" style="grid-template-columns:repeat(2,minmax(0,1fr))">${kindButtons(absNewKind)}</div>
-      <div class="add-row"><input class="txt" data-newfor="abs" placeholder="새 복근 종목 (예: 플랭크)" enterkeyhint="done"><button class="mini" data-addfor="abs">추가</button></div></div>`;
+      <div class="add-row"><input class="txt" data-newfor="abs" placeholder="새 복근 종목" enterkeyhint="done"><button class="mini" data-addfor="abs">추가</button></div></div>`;
   })();
   renderAbsKindOnly();
   em.querySelectorAll('[data-rename]').forEach(inp => inp.onchange = () => {
