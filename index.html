@@ -509,7 +509,7 @@ function renderCal(){
         const c1 = PARTS[ps[0]], c2 = PARTS[ps[1]] || null;
         el.style.background = c2 ? `linear-gradient(135deg, ${c1.cell} 50%, ${c2.cell} 50%)` : c1.cell;
         el.style.color = c1.ink;
-        html += `<span class="pn${ps.length>1?' two':''}">${ps.slice(0,2).map(p => PARTS[p].n).join('<br>')}</span>`;
+        // 칸에는 색만 칠하고 부위 이름은 넣지 않음 (아래 색 설명 참고)
         label += ', ' + ps.map(p => PARTS[p].n).join('·');
       }
       const mk = (rec.cardio.on ? RUN_SVG : '') + (rec.abs ? '<b>A</b>' : '');
