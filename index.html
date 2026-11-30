@@ -52,11 +52,6 @@
   .sub{font-size:.75rem;color:var(--sub);line-height:1.4}
   .pchip{display:inline-block;border-radius:.4rem;padding:.05rem .5rem;font-weight:700;font-size:.85rem;white-space:nowrap}
 
-  /* 다음 차례 안내 */
-  .next{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.9rem}
-  .next .lnk{margin-left:auto;border:0;background:none;padding:.2rem 0;font-size:.75rem;color:var(--sub);white-space:nowrap}
-  .next-card{margin-bottom:.7rem;padding:.8rem 1rem}
-
   /* 캘린더 */
   .cal{padding:.75rem .6rem .9rem;touch-action:pan-y}
   .week,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
@@ -91,7 +86,6 @@
   .prog .big{font-size:1.5rem;font-weight:800;white-space:nowrap}
   .bar{height:.5rem;border-radius:99px;background:var(--empty);overflow:hidden}
   .bar i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .25s}
-  .prog-card .next{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--empty)}
   .item{padding:.85rem 1rem}
   .item-top{display:flex;align-items:center;gap:.6rem;min-height:2rem}
   .item-top .tx{flex:1;min-width:0}
@@ -108,7 +102,8 @@
   input::placeholder{color:#c4c2bc}
   .row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.7rem}
   .row.nowrap{flex-wrap:nowrap}
-  .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin-top:.7rem}
+  .parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;margin-top:.7rem}
+  .big .parts{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pbtn{min-height:2.5rem;border-radius:.75rem;border:1px solid var(--line);background:var(--card);color:var(--sub);
     font-size:.95rem;font-weight:700;padding:.2rem;white-space:nowrap}
   .sum{margin-top:.7rem;background:var(--bg);border-radius:.8rem;padding:.6rem .8rem;font-size:.85rem;line-height:1.6;
@@ -249,7 +244,6 @@
         <button class="btn-icon" id="nextMonth" aria-label="다음 달">›</button>
       </div>
     </header>
-    <div class="card next-card" id="calNext"></div>
     <div class="card cal" id="cal">
       <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
       <div class="grid" id="grid"></div>
@@ -304,13 +298,6 @@
 
   <!-- 4. 설정 -->
   <div class="view" id="viewSet" hidden>
-    <div class="set-group">
-      <div class="set-title">루틴 순서</div>
-      <div class="card">
-        <div class="set-desc">마지막으로 한 부위 다음 차례를 캘린더와 기록 탭에서 알려줘요.</div>
-        <div id="routineList" style="margin-top:.5rem"></div>
-      </div>
-    </div>
     <div class="set-group">
       <div class="set-title">운동 종목</div>
       <div class="card">
@@ -381,6 +368,7 @@ const PARTS = {
   back:    { n:'등',   cell:'#B5D4F4', ink:'#042C53', chip:'#E6F1FB', chipInk:'#0C447C', chipBd:'#85B7EB' },
   chest:   { n:'가슴', cell:'#F5C4B3', ink:'#4A1B0C', chip:'#FAECE7', chipInk:'#712B13', chipBd:'#F0997B' },
   legs:    { n:'하체', cell:'#C0DD97', ink:'#173404', chip:'#EAF3DE', chipInk:'#27500A', chipBd:'#97C459' },
+  arms:    { n:'팔',   cell:'#FAC775', ink:'#412402', chip:'#FAEEDA', chipInk:'#633806', chipBd:'#EF9F27' },
 };
 const PART_KEYS = Object.keys(PARTS);
 // 복근: 운동 일지와 따로 적는 복근 일지 (종목마다 횟수 또는 시간)
@@ -389,7 +377,7 @@ const KIND = { reps:{ n:'횟수', u:'회' }, time:{ n:'시간', u:'초' } };
 const RUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.6"/><path d="M4 17l5 1l.75-1.5"/><path d="M15 21v-4l-4-3l1-6"/><path d="M7 12V9l5-1l3 3l3 1"/></svg>';
 
 /* ================= 저장소: 휴대폰 브라우저에 보관 ================= */
-const emptyData = () => ({ days:{}, waist:{}, exercises:[], routine:[...PART_KEYS] });
+const emptyData = () => ({ days:{}, waist:{}, exercises:[] });
 let memoryStore = null;
 function loadData(){
   try{
@@ -469,20 +457,6 @@ function lastOfPart(part, beforeKey, needLog){
   }
   return null;
 }
-// 다음 차례: 그 날짜 이전에 마지막으로 운동한 부위의 다음 순서
-function nextPart(beforeKey){
-  const ks = sortedKeys();
-  for(let i = ks.length-1; i >= 0; i--){
-    if(ks[i] >= beforeKey) continue;
-    const p = data.days[ks[i]].parts;
-    if(p.length){
-      const last = p[p.length-1];
-      const idx = data.routine.indexOf(last);
-      return data.routine[(idx+1) % data.routine.length];
-    }
-  }
-  return null;
-}
 // 복근 일지 도우미
 const fmtSec = v => { const n = Math.round(Number(v)); if(!isFinite(n) || n <= 0) return String(v).trim() ? `${String(v).trim()}초` : ''; if(n < 60) return `${n}초`; const m = Math.floor(n/60), sc = n % 60; return sc ? `${m}분 ${sc}초` : `${m}분`; };
 const absSetText = (ex, st) => { const v = String(st.v || '').trim(); if(!v) return ''; return ex && ex.kind === 'time' ? fmtSec(v) : `${v}회`; };
@@ -509,34 +483,12 @@ function lastAbsDay(beforeKey){
 const absChip = `<span class="pchip" style="background:${ABS.chip};color:${ABS.chipInk}">${ABS.n}</span>`;
 const chip = p => `<span class="pchip" style="background:${PARTS[p].chip};color:${PARTS[p].chipInk}">${PARTS[p].n}</span>`;
 
-/* ================= 다음 차례 안내 (캘린더·기록 공통) ================= */
-function nextHtml(k, linkMode){
-  const d = getDay(k);
-  const word = k === todayKey() ? '오늘은' : '이날은';
-  if(d.parts.length){
-    const after = data.routine[(data.routine.indexOf(d.parts[d.parts.length-1])+1) % data.routine.length];
-    return `<div class="next">${d.parts.map(chip).join('')}<span>운동한 날 · 다음은</span>${chip(after)}<span>차례</span></div>`;
-  }
-  const np = nextPart(k);
-  if(!np) return `<div class="next"><span class="sub" style="font-size:.85rem">첫 운동을 기록하면 다음 차례를 알려드려요</span></div>`;
-  const lp = lastOfPart(np, k, false);
-  const link = lp ? `<button class="lnk" data-go="${lp.key}">지난 ${PARTS[np].n} ${fmtMD(lp.key)} ›</button>` : '';
-  return `<div class="next"><span>${word}</span>${chip(np)}<span>차례예요</span>${link}</div>`;
-}
-function bindGo(root){
-  root.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.stopPropagation(); openRecord(b.dataset.go); });
-}
-
 /* ================= 1. 캘린더 ================= */
 const now0 = new Date();
 let viewY = now0.getFullYear(), viewM = now0.getMonth();
 function renderCal(){
   document.getElementById('monthTitle').textContent = `${viewY}년 ${viewM+1}월`;
   const tk = todayKey();
-  const calNext = document.getElementById('calNext');
-  calNext.innerHTML = nextHtml(tk);
-  calNext.onclick = () => openRecord(tk);
-  bindGo(calNext);
 
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
@@ -607,7 +559,6 @@ function renderRec(){
   document.getElementById('recBody').innerHTML = `
     <div class="card prog-card">
       <div class="prog"><div class="big" id="progNum"></div><div style="flex:1"><div class="bar"><i id="progBar"></i></div><div class="sub" style="margin-top:.35rem">기록 완료</div></div></div>
-      <div id="recNext">${nextHtml(k)}</div>
     </div>
 
     <div class="card item" id="itWeight">
@@ -646,7 +597,6 @@ function renderRec(){
       <textarea id="inMemo" placeholder="야식, 회식, 컨디션 같은 특이사항">${esc(d.memo)}</textarea>
     </div>`;
 
-  bindGo(document.getElementById('recNext'));
   renderRecParts();
 
   const $ = id => document.getElementById(id);
@@ -700,7 +650,6 @@ function renderRecParts(){
   box.querySelectorAll('.pbtn').forEach(b => b.onclick = () => {
     togglePart(b.dataset.p);
     renderRecParts(); updateChecks();
-    const rn = document.getElementById('recNext'); rn.innerHTML = nextHtml(selKey); bindGo(rn);
   });
 }
 function togglePart(p){
@@ -1140,17 +1089,6 @@ function renderAbsKindOnly(){
   box.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { absNewKind = b.dataset.k; renderAbsKindOnly(); });
 }
 function renderSettings(){
-  // 루틴 순서
-  const rl = document.getElementById('routineList');
-  rl.innerHTML = data.routine.map((p, i) => `<div class="orow"><span class="no">${i+1}</span><div class="grow">${chip(p)}</div>
-    <button class="mini" data-up="${i}" aria-label="위로" ${i===0?'disabled style="opacity:.35"':''}>▲</button>
-    <button class="mini" data-down="${i}" aria-label="아래로" ${i===data.routine.length-1?'disabled style="opacity:.35"':''}>▼</button></div>`).join('');
-  rl.querySelectorAll('[data-up],[data-down]').forEach(b => b.onclick = () => {
-    const i = +(b.dataset.up ?? b.dataset.down), j = b.dataset.up != null ? i-1 : i+1;
-    [data.routine[i], data.routine[j]] = [data.routine[j], data.routine[i]];
-    persist(); renderSettings();
-  });
-
   // 종목 관리
   const em = document.getElementById('exManage');
   em.innerHTML = PART_KEYS.map(p => {
@@ -1285,7 +1223,6 @@ function cleanData(d){
       out.exercises.push(o);
     }
   });
-  if(Array.isArray(d.routine) && d.routine.length === PART_KEYS.length && PART_KEYS.every(p => d.routine.includes(p))) out.routine = [...d.routine];
   if(d.days && typeof d.days === 'object') for(const [k, v] of Object.entries(d.days)){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
     const w = Number(v.weight);
