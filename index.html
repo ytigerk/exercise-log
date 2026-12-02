@@ -1217,7 +1217,8 @@ function cleanData(d){
   const str = v => typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : '');
   const out = emptyData();
   if(Array.isArray(d.exercises)) d.exercises.forEach(e => {
-    if(e && typeof e.id === 'string' && typeof e.name === 'string' && (PARTS[e.part] || e.part === 'abs')){
+    // 내부 번호는 영문·숫자·-·_ 40자 이하만 허용 (조작된 백업 파일 방지)
+    if(e && typeof e.id === 'string' && /^[\w-]{1,40}$/.test(e.id) && typeof e.name === 'string' && (PARTS[e.part] || e.part === 'abs')){
       const o = { id:e.id, name:e.name, part:e.part, hidden:!!e.hidden, updated:str(e.updated) };
       if(e.part === 'abs') o.kind = KIND[e.kind] ? e.kind : 'reps';
       out.exercises.push(o);
